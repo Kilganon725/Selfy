@@ -1,0 +1,28 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" rx="36" fill="#F4EFE6"/>
+  <rect x="40" y="40" width="1120" height="550" rx="30" fill="#FFF9EF" stroke="#D7C7AF" stroke-width="2"/>
+  <circle cx="104" cy="98" r="10" fill="#D08647"/>
+  <circle cx="138" cy="98" r="10" fill="#DDB487"/>
+  <circle cx="172" cy="98" r="10" fill="#F0D7B7"/>
+  <rect x="72" y="146" width="480" height="392" rx="24" fill="#F8F0E0" stroke="#E0D2BE"/>
+  <rect x="589" y="146" width="539" height="392" rx="24" fill="#FFFDFC" stroke="#E0D2BE"/>
+  <text x="74" y="120" fill="#6D5338" font-family="Arial, sans-serif" font-size="28" font-weight="700">Selfy</text>
+  <text x="74" y="186" fill="#3C2C1F" font-family="Arial, sans-serif" font-size="44" font-weight="700">Resume Optimizer</text>
+  <text x="74" y="226" fill="#7A6651" font-family="Arial, sans-serif" font-size="24">Rule mode + AI mode</text>
+  <rect x="74" y="270" width="202" height="52" rx="26" fill="#D08647"/>
+  <text x="118" y="304" fill="#FFF8EE" font-family="Arial, sans-serif" font-size="22" font-weight="700">Generate</text>
+  <rect x="74" y="350" width="430" height="26" rx="13" fill="#E7D7C1"/>
+  <rect x="74" y="390" width="390" height="26" rx="13" fill="#E7D7C1"/>
+  <rect x="74" y="430" width="350" height="26" rx="13" fill="#E7D7C1"/>
+  <rect x="74" y="470" width="300" height="26" rx="13" fill="#E7D7C1"/>
+  <text x="616" y="190" fill="#3C2C1F" font-family="Arial, sans-serif" font-size="34" font-weight="700">Output</text>
+  <rect x="618" y="226" width="128" height="40" rx="20" fill="#F3E2CC"/>
+  <text x="646" y="252" fill="#8F4210" font-family="Arial, sans-serif" font-size="18" font-weight="700">AI Mode</text>
+  <rect x="766" y="226" width="150" height="40" rx="20" fill="#F1EEE8"/>
+  <text x="792" y="252" fill="#6A655C" font-family="Arial, sans-serif" font-size="18" font-weight="700">gpt-5-mini</text>
+  <rect x="618" y="292" width="460" height="58" rx="18" fill="#FAF4EC" stroke="#E7D7C1"/>
+  <rect x="618" y="372" width="460" height="26" rx="13" fill="#E7D7C1"/>
+  <rect x="618" y="412" width="430" height="26" rx="13" fill="#E7D7C1"/>
+  <rect x="618" y="452" width="390" height="26" rx="13" fill="#E7D7C1"/>
+  <rect x="618" y="492" width="330" height="26" rx="13" fill="#E7D7C1"/>
+</svg>

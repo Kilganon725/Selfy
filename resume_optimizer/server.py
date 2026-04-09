@@ -6,7 +6,8 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 
-from resume_optimizer.engine import optimize_resume
+from resume_optimizer.ai import AIOptimizationError, optimize_resume_with_ai
+from resume_optimizer.engine import optimize_resume_data, parse_resume_input
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -45,7 +46,19 @@ class ResumeHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "请求体不是合法 JSON。"}, HTTPStatus.BAD_REQUEST)
             return
 
-        result = optimize_resume(payload)
+        data = parse_resume_input(payload)
+        mode = payload.get("mode", "rule")
+
+        if mode == "ai":
+            try:
+                result = optimize_resume_with_ai(data)
+            except AIOptimizationError as exc:
+                result = optimize_resume_data(data)
+                result["notices"].insert(0, f"AI 模式不可用，已自动回退规则模式：{exc}")
+        else:
+            result = optimize_resume_data(data)
+
+        result["mode_requested"] = mode
         self._send_json(result, HTTPStatus.OK)
 
     def log_message(self, format: str, *args) -> None:

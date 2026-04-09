@@ -1,31 +1,39 @@
-# Resume Optimizer
+# Selfy
 
-一个本地运行的简历优化生成器 MVP。输入岗位 JD、原始经历和技能标签，页面会输出：
+![Selfy preview](assets/selfy-preview.svg)
 
-- 面向目标岗位的职业概述
-- ATS 关键词提取
-- 更适合写进简历的经历表达
-- 可直接复制的 Markdown 简历草稿
+Selfy 是一个面向求职场景的简历优化生成器。你输入岗位 JD、个人经历和技能标签，它会输出更适合投递的职业概述、ATS 关键词、优化后的经历表述，以及可直接复制的 Markdown 简历草稿。
 
-这个版本只依赖 Python 标准库，适合你先做项目展示、放到 GitHub，再继续接入大模型或导出 PDF。
+当前版本已经支持两种模式：
 
-## 项目结构
+- `规则模式`：零配置、本地直接运行、无外部依赖
+- `AI 模式`：接入 OpenAI Responses API，生成更自然的岗位定制化内容
 
-```text
-.
-├── main.py
-├── resume_optimizer
-│   ├── engine.py
-│   └── server.py
-├── static
-│   ├── app.js
-│   ├── index.html
-│   └── styles.css
-└── tests
-    └── test_engine.py
-```
+## 为什么这个项目适合放 GitHub
 
-## 本地运行
+- 方向清晰：求职工具，需求场景明确
+- 易于演示：启动后就是完整网页，不是只停留在脚本层
+- 容易继续扩展：可以继续接 PDF 导出、账号系统、历史记录、多模板
+- 技术表达完整：前端、后端、规则引擎、可选 AI 集成都有
+
+## 功能
+
+- 粘贴目标岗位 JD，自动抽取关键词
+- 根据经历和技能生成职业概述
+- 改写经历文案，突出结果、执行路径和岗位相关性
+- 输出 Markdown 简历，方便继续加工
+- AI 模式失败时自动回退到规则模式，不会直接报废
+
+## 技术栈
+
+- Python 3 标准库
+- `http.server` 本地 Web 服务
+- 原生 HTML / CSS / JavaScript
+- OpenAI Responses API（可选）
+
+## 快速开始
+
+### 1. 本地运行
 
 ```bash
 python3 main.py
@@ -33,35 +41,72 @@ python3 main.py
 
 打开 `http://127.0.0.1:8000`
 
-## 运行测试
+### 2. 启用 AI 模式
+
+先在终端配置环境变量：
+
+```bash
+export OPENAI_API_KEY="<your_api_key>"
+export OPENAI_MODEL="gpt-5-mini"
+python3 main.py
+```
+
+页面里切换到 `AI 模式` 即可。如果 `OPENAI_API_KEY` 不存在，服务端会自动回退到规则模式，并在页面提示原因。
+
+## 测试
 
 ```bash
 python3 -m unittest discover -s tests
 ```
 
-## 后续可以继续加的方向
+## 项目结构
 
-- 接入 OpenAI / 本地模型，做更强的 JD 匹配和改写
-- 增加“导出 PDF / DOCX”
-- 增加多模板简历样式
-- 增加用户登录和历史记录
-- 部署到 Render、Railway 或 Vercel（前后端拆分后）
-
-## 上传到 GitHub
-
-如果你当前目录还没初始化 Git，可以直接执行：
-
-```bash
-git init
-git add .
-git commit -m "feat: init resume optimizer project"
-git branch -M main
-git remote add origin <你的仓库地址>
-git push -u origin main
+```text
+.
+├── assets
+│   └── selfy-preview.svg
+├── main.py
+├── resume_optimizer
+│   ├── ai.py
+│   ├── engine.py
+│   └── server.py
+├── static
+│   ├── app.js
+│   ├── index.html
+│   └── styles.css
+└── tests
+    ├── test_ai.py
+    └── test_engine.py
 ```
 
-## 注意
+## 工作流
 
-- 当前工具是“表达优化器”，不是事实生成器。
-- 不要把不存在的项目结果、营收数字、团队规模写进简历。
-- 如果要拿来真实投递，建议你逐条核对输出内容。
+```text
+1. 输入岗位 JD + 原始经历 + 技能
+2. 选择规则模式或 AI 模式
+3. 后端整理输入并生成结构化结果
+4. 前端展示职业概述 / 关键词 / 经历优化 / Markdown 简历
+```
+
+## 适合继续扩展的方向
+
+- 导出 PDF / DOCX 简历
+- 增加多种视觉模板
+- 增加岗位匹配评分
+- 增加用户登录与历史记录
+- 接入数据库和云端部署
+- 增加中英双语简历输出
+
+## 责任边界
+
+- 这是一个“简历表达优化器”，不是“事实生成器”
+- 不应该伪造收入、团队规模、业绩数据、项目归属
+- AI 输出在真实投递前仍然需要人工逐条核对
+
+## OpenAI API 说明
+
+这个版本的 AI 模式基于 OpenAI 官方推荐的 Responses API 和 Structured Outputs 设计：
+
+- Responses API：<https://platform.openai.com/docs/guides/migrate-to-responses>
+- Models：<https://platform.openai.com/docs/models>
+- API Reference：<https://platform.openai.com/docs/api-reference/responses/compact?api-mode=responses>

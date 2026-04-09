@@ -4,6 +4,9 @@ const keywordOutput = document.querySelector("#keyword-output");
 const experienceOutput = document.querySelector("#experience-output");
 const suggestionsOutput = document.querySelector("#suggestions-output");
 const markdownOutput = document.querySelector("#markdown-output");
+const noticeOutput = document.querySelector("#notice-output");
+const modeBadge = document.querySelector("#mode-badge");
+const modelBadge = document.querySelector("#model-badge");
 
 function renderList(container, items) {
   container.innerHTML = "";
@@ -46,7 +49,10 @@ form.addEventListener("submit", async (event) => {
   keywordOutput.textContent = "";
   experienceOutput.innerHTML = "";
   suggestionsOutput.innerHTML = "";
+  noticeOutput.innerHTML = "";
   markdownOutput.value = "";
+  modeBadge.textContent = "生成中";
+  modelBadge.textContent = "等待结果";
 
   try {
     const response = await fetch("/api/optimize", {
@@ -58,16 +64,22 @@ form.addEventListener("submit", async (event) => {
     });
 
     if (!response.ok) {
-      throw new Error("生成失败");
+      const errorBody = await response.json().catch(() => ({}));
+      throw new Error(errorBody.error || "生成失败");
     }
 
     const result = await response.json();
     summaryOutput.textContent = result.summary || "暂无结果";
     renderKeywords(result.keywords || []);
+    renderList(noticeOutput, result.notices || []);
     renderList(experienceOutput, [...(result.experience || []), ...(result.projects || [])]);
     renderList(suggestionsOutput, result.suggestions || []);
     markdownOutput.value = result.markdown || "";
+    modeBadge.textContent = result.mode_used === "ai" ? "AI 模式" : "规则模式";
+    modelBadge.textContent = result.model || "无模型";
   } catch (error) {
-    summaryOutput.textContent = "请求失败，请检查服务是否启动。";
+    summaryOutput.textContent = error.message || "请求失败，请检查服务是否启动。";
+    modeBadge.textContent = "请求失败";
+    modelBadge.textContent = "无结果";
   }
 });

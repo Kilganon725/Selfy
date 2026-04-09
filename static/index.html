@@ -31,6 +31,19 @@
         <section class="panel form-panel">
           <h2>输入信息</h2>
           <form id="resume-form">
+            <div class="mode-switch">
+              <label class="mode-card">
+                <input type="radio" name="mode" value="rule" checked />
+                <span class="mode-title">规则模式</span>
+                <span class="mode-text">零配置，本地直接可用，速度更稳定。</span>
+              </label>
+              <label class="mode-card">
+                <input type="radio" name="mode" value="ai" />
+                <span class="mode-title">AI 模式</span>
+                <span class="mode-text">需要服务端配置 `OPENAI_API_KEY`，失败会自动回退。</span>
+              </label>
+            </div>
+
             <div class="grid two-col">
               <label>
                 <span>姓名</span>
@@ -117,6 +130,16 @@
 
         <section class="panel result-panel">
           <h2>输出结果</h2>
+
+          <div class="status-bar">
+            <span id="mode-badge" class="status-pill">规则模式</span>
+            <span id="model-badge" class="status-pill muted-pill">无模型</span>
+          </div>
+
+          <div class="result-block">
+            <h3>运行提示</h3>
+            <ul id="notice-output" class="result-list"></ul>
+          </div>
 
           <div class="result-block">
             <h3>职业概述</h3>

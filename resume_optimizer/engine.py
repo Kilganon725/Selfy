@@ -117,6 +117,13 @@ class ResumeInput:
     education: str
 
 
+DEFAULT_SUGGESTIONS = [
+    "优先保留带数字结果、时间范围、业务对象的经历描述。",
+    "如果岗位 JD 出现高频关键词，尽量在技能和经历中自然覆盖。",
+    "不要补写不存在的数据或业绩，当前工具只做表达优化，不应替代事实核验。",
+]
+
+
 def normalize_lines(raw: str) -> list[str]:
     return [line.strip("•- \t") for line in raw.splitlines() if line.strip()]
 
@@ -124,6 +131,23 @@ def normalize_lines(raw: str) -> list[str]:
 def normalize_tags(raw: str) -> list[str]:
     items = re.split(r"[,，/|]+", raw)
     return [item.strip() for item in items if item.strip()]
+
+
+def parse_resume_input(payload: dict) -> ResumeInput:
+    return ResumeInput(
+        full_name=payload.get("full_name", "").strip(),
+        email=payload.get("email", "").strip(),
+        phone=payload.get("phone", "").strip(),
+        location=payload.get("location", "").strip(),
+        target_role=payload.get("target_role", "").strip(),
+        target_company=payload.get("target_company", "").strip(),
+        summary_seed=payload.get("summary_seed", "").strip(),
+        job_description=payload.get("job_description", "").strip(),
+        experience=normalize_lines(payload.get("experience", "")),
+        projects=normalize_lines(payload.get("projects", "")),
+        skills=normalize_tags(payload.get("skills", "")),
+        education=payload.get("education", "").strip(),
+    )
 
 
 def keyword_in_text(keyword: str, text: str) -> bool:
@@ -218,7 +242,13 @@ def build_summary(data: ResumeInput, keywords: list[str]) -> str:
     )
 
 
-def build_markdown(data: ResumeInput, summary: str, experience: list[str], keywords: list[str]) -> str:
+def build_markdown(
+    data: ResumeInput,
+    summary: str,
+    experience: list[str],
+    projects: list[str],
+    keywords: list[str],
+) -> str:
     lines = [
         f"# {data.full_name or '你的名字'}",
         "",
@@ -254,12 +284,12 @@ def build_markdown(data: ResumeInput, summary: str, experience: list[str], keywo
     for item in experience or ["请补充你的项目或工作经历"]:
         lines.append(f"- {item}")
 
-    if data.projects:
+    if projects:
         lines.extend([
             "",
             "## 项目补充",
         ])
-        for item in data.projects:
+        for item in projects:
             lines.append(f"- {item}")
 
     if data.education:
@@ -272,45 +302,54 @@ def build_markdown(data: ResumeInput, summary: str, experience: list[str], keywo
     return "\n".join(lines).strip() + "\n"
 
 
-def optimize_resume(payload: dict) -> dict:
-    data = ResumeInput(
-        full_name=payload.get("full_name", "").strip(),
-        email=payload.get("email", "").strip(),
-        phone=payload.get("phone", "").strip(),
-        location=payload.get("location", "").strip(),
-        target_role=payload.get("target_role", "").strip(),
-        target_company=payload.get("target_company", "").strip(),
-        summary_seed=payload.get("summary_seed", "").strip(),
-        job_description=payload.get("job_description", "").strip(),
-        experience=normalize_lines(payload.get("experience", "")),
-        projects=normalize_lines(payload.get("projects", "")),
-        skills=normalize_tags(payload.get("skills", "")),
-        education=payload.get("education", "").strip(),
+def finalize_resume_result(
+    data: ResumeInput,
+    summary: str,
+    keywords: list[str],
+    experience: list[str],
+    projects: list[str],
+    suggestions: list[str] | None = None,
+    *,
+    mode_used: str,
+    notices: list[str] | None = None,
+    model: str | None = None,
+) -> dict:
+    markdown = build_markdown(
+        data=data,
+        summary=summary,
+        experience=experience,
+        projects=projects,
+        keywords=keywords,
     )
 
+    return {
+        "summary": summary,
+        "keywords": keywords,
+        "experience": experience,
+        "projects": projects,
+        "markdown": markdown,
+        "suggestions": suggestions or DEFAULT_SUGGESTIONS,
+        "mode_used": mode_used,
+        "notices": notices or [],
+        "model": model,
+    }
+
+
+def optimize_resume_data(data: ResumeInput) -> dict:
     keywords = extract_keywords(data.job_description, data.skills)
     improved_experience = [improve_bullet(item, keywords) for item in data.experience]
     improved_projects = [improve_bullet(item, keywords) for item in data.projects]
     summary = build_summary(data, keywords)
 
-    markdown = build_markdown(
+    return finalize_resume_result(
         data=data,
         summary=summary,
-        experience=improved_experience + improved_projects,
         keywords=keywords,
+        experience=improved_experience,
+        projects=improved_projects,
+        mode_used="rule",
     )
 
-    suggestions = [
-        "优先保留带数字结果、时间范围、业务对象的经历描述。",
-        "如果岗位 JD 出现高频关键词，尽量在技能和经历中自然覆盖。",
-        "不要补写不存在的数据或业绩，当前工具只做表达优化，不应替代事实核验。",
-    ]
 
-    return {
-        "summary": summary,
-        "keywords": keywords,
-        "experience": improved_experience,
-        "projects": improved_projects,
-        "markdown": markdown,
-        "suggestions": suggestions,
-    }
+def optimize_resume(payload: dict) -> dict:
+    return optimize_resume_data(parse_resume_input(payload))
