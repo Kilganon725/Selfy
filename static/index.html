@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resume Optimizer</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Resume Optimizer</p>
+          <h1>把原始经历整理成更像样的简历草稿</h1>
+          <p class="hero-text">
+            输入岗位 JD、你的经历和技能，页面会生成职业概述、ATS
+            关键词和可直接复制的 Markdown 简历。
+          </p>
+        </div>
+        <div class="hero-card">
+          <p>适合先做 MVP，再继续接入 LLM 或导出 PDF。</p>
+          <ul>
+            <li>本地运行</li>
+            <li>无外部依赖</li>
+            <li>直接可上传 GitHub</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel form-panel">
+          <h2>输入信息</h2>
+          <form id="resume-form">
+            <div class="grid two-col">
+              <label>
+                <span>姓名</span>
+                <input name="full_name" placeholder="张三" />
+              </label>
+              <label>
+                <span>目标岗位</span>
+                <input name="target_role" placeholder="产品经理 / 前端开发 / 数据分析师" />
+              </label>
+              <label>
+                <span>邮箱</span>
+                <input name="email" placeholder="name@email.com" />
+              </label>
+              <label>
+                <span>电话</span>
+                <input name="phone" placeholder="13800000000" />
+              </label>
+              <label>
+                <span>所在城市</span>
+                <input name="location" placeholder="上海" />
+              </label>
+              <label>
+                <span>目标公司</span>
+                <input name="target_company" placeholder="可选" />
+              </label>
+            </div>
+
+            <label>
+              <span>已有职业概述</span>
+              <textarea
+                name="summary_seed"
+                rows="3"
+                placeholder="例如：3 年 SaaS 产品经验，做过 B 端增长和数据平台。"
+              ></textarea>
+            </label>
+
+            <label>
+              <span>岗位 JD</span>
+              <textarea
+                name="job_description"
+                rows="7"
+                placeholder="粘贴目标岗位描述，系统会提取关键词并调整表达重点。"
+              ></textarea>
+            </label>
+
+            <label>
+              <span>工作/项目经历（每行一条）</span>
+              <textarea
+                name="experience"
+                rows="7"
+                placeholder="例如：负责官网改版并协同设计、研发上线新版本"
+              ></textarea>
+            </label>
+
+            <label>
+              <span>补充项目（每行一条）</span>
+              <textarea
+                name="projects"
+                rows="4"
+                placeholder="例如：独立搭建用户调研流程并完成 20+ 访谈"
+              ></textarea>
+            </label>
+
+            <label>
+              <span>技能标签</span>
+              <input
+                name="skills"
+                placeholder="Python, SQL, 数据分析, 产品设计"
+              />
+            </label>
+
+            <label>
+              <span>教育经历</span>
+              <textarea
+                name="education"
+                rows="3"
+                placeholder="例如：XX 大学 / 计算机科学与技术 / 本科"
+              ></textarea>
+            </label>
+
+            <button type="submit">生成优化结果</button>
+          </form>
+        </section>
+
+        <section class="panel result-panel">
+          <h2>输出结果</h2>
+
+          <div class="result-block">
+            <h3>职业概述</h3>
+            <p id="summary-output" class="result-copy">提交后在这里显示。</p>
+          </div>
+
+          <div class="result-block">
+            <h3>ATS 关键词</h3>
+            <div id="keyword-output" class="chips"></div>
+          </div>
+
+          <div class="result-block">
+            <h3>优化后的经历</h3>
+            <ul id="experience-output" class="result-list"></ul>
+          </div>
+
+          <div class="result-block">
+            <h3>优化建议</h3>
+            <ul id="suggestions-output" class="result-list"></ul>
+          </div>
+
+          <div class="result-block">
+            <h3>Markdown 简历</h3>
+            <textarea id="markdown-output" rows="16" readonly></textarea>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
